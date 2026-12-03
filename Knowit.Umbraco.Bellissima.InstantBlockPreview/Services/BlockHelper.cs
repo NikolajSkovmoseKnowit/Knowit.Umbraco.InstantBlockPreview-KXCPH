@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,12 +23,15 @@ namespace Knowit.Umbraco.Bellissima.InstantBlockPreview.Services
         public BlockHelper(
             IContentTypeService contentTypeService,
             IPublishedContentTypeFactory publishedContentTypeFactory,
-            IPublishedValueFallback publishedValueFallback)
+            IPublishedValueFallback publishedValueFallback,
+            IOptions<ModelsBuilderSettings> modelsBuilderOptions)
         {
             _contentTypeService = contentTypeService;
             _publishedContentTypeFactory = publishedContentTypeFactory;
             _publishedValueFallback = publishedValueFallback;
-            modelsBuilderSettings = new ModelsBuilderSettings();
+            // Use the configured settings (Umbraco:CMS:ModelsBuilder:ModelsNamespace). A new instance always had the
+            // default namespace, so sites with a custom models namespace got no previews at all.
+            modelsBuilderSettings = modelsBuilderOptions.Value;
         }
 
         public IPublishedElement TypedIPublishedElement(string type, string content)
@@ -52,11 +56,13 @@ namespace Knowit.Umbraco.Bellissima.InstantBlockPreview.Services
             var modelsNameSpace = modelsBuilderSettings.ModelsNamespace;
             var fullTypeName = $"{modelsNameSpace}.{elementModelName}";
 
-            Assembly targetAssembly = AppDomain.CurrentDomain
+            // Assembly.GetType does not enumerate every type, so assemblies that cannot be fully loaded do not throw.
+            Type modelType = AppDomain.CurrentDomain
                 .GetAssemblies()
-                .FirstOrDefault(assembly => assembly.GetTypes().Any(t => t.FullName == fullTypeName));
-
-            Type modelType = targetAssembly.GetType(fullTypeName);
+                .Select(assembly => assembly.GetType(fullTypeName, throwOnError: false))
+                .FirstOrDefault(type => type != null)
+                ?? throw new InvalidOperationException(
+                    $"No ModelsBuilder model '{fullTypeName}' found. Check Umbraco:CMS:ModelsBuilder:ModelsNamespace.");
             object[] constructorArgs = [publishedElement, _publishedValueFallback];
             object modelInstance = Activator.CreateInstance(modelType, constructorArgs);
 

@@ -1,17 +1,17 @@
-import { html as N, styleMap as z, unsafeHTML as V, css as se, customElement as ae } from "@umbraco-cms/backoffice/external/lit";
-import { UMB_PROPERTY_CONTEXT as ie } from "@umbraco-cms/backoffice/property";
-import { UMB_DOCUMENT_WORKSPACE_CONTEXT as oe } from "@umbraco-cms/backoffice/document";
-import { debounce as ne } from "@umbraco-cms/backoffice/utils";
-import { O as o } from "./index-Dku9YWOy.js";
+import { html as N, styleMap as z, unsafeHTML as V, css as ae, customElement as ie } from "@umbraco-cms/backoffice/external/lit";
+import { UMB_PROPERTY_CONTEXT as oe } from "@umbraco-cms/backoffice/property";
+import { UMB_DOCUMENT_WORKSPACE_CONTEXT as ne } from "@umbraco-cms/backoffice/document";
+import { debounce as ce } from "@umbraco-cms/backoffice/utils";
+import { O as o } from "./index-W4emq060.js";
 import "@umbraco-cms/backoffice/ufm";
-import { UMB_BLOCK_MANAGER_CONTEXT as ce, UMB_BLOCK_ENTRY_CONTEXT as de } from "@umbraco-cms/backoffice/block";
-import { UmbLitElement as ue } from "@umbraco-cms/backoffice/lit-element";
+import { UMB_BLOCK_MANAGER_CONTEXT as de, UMB_BLOCK_ENTRY_CONTEXT as ue } from "@umbraco-cms/backoffice/block";
+import { UmbLitElement as he } from "@umbraco-cms/backoffice/lit-element";
 class X extends Error {
-  constructor(e, t, a) {
-    super(a), this.name = "ApiError", this.url = t.url, this.status = t.status, this.statusText = t.statusText, this.body = t.body, this.request = e;
+  constructor(e, r, s) {
+    super(s), this.name = "ApiError", this.url = r.url, this.status = r.status, this.statusText = r.statusText, this.body = r.body, this.request = e;
   }
 }
-class he extends Error {
+class pe extends Error {
   constructor(e) {
     super(e), this.name = "CancelError";
   }
@@ -19,11 +19,11 @@ class he extends Error {
     return !0;
   }
 }
-class pe {
+class le {
   constructor(e) {
-    this._isResolved = !1, this._isRejected = !1, this._isCancelled = !1, this.cancelHandlers = [], this.promise = new Promise((t, a) => {
-      this._resolve = t, this._reject = a;
-      const s = (u) => {
+    this._isResolved = !1, this._isRejected = !1, this._isCancelled = !1, this.cancelHandlers = [], this.promise = new Promise((r, s) => {
+      this._resolve = r, this._reject = s;
+      const a = (u) => {
         this._isResolved || this._isRejected || this._isCancelled || (this._isResolved = !0, this._resolve && this._resolve(u));
       }, i = (u) => {
         this._isResolved || this._isRejected || this._isCancelled || (this._isRejected = !0, this._reject && this._reject(u));
@@ -36,14 +36,14 @@ class pe {
         get: () => this._isRejected
       }), Object.defineProperty(d, "isCancelled", {
         get: () => this._isCancelled
-      }), e(s, i, d);
+      }), e(a, i, d);
     });
   }
   get [Symbol.toStringTag]() {
     return "Cancellable Promise";
   }
-  then(e, t) {
-    return this.promise.then(e, t);
+  then(e, r) {
+    return this.promise.then(e, r);
   }
   catch(e) {
     return this.promise.catch(e);
@@ -61,105 +61,105 @@ class pe {
           console.warn("Cancellation threw an error", e);
           return;
         }
-      this.cancelHandlers.length = 0, this._reject && this._reject(new he("Request aborted"));
+      this.cancelHandlers.length = 0, this._reject && this._reject(new pe("Request aborted"));
     }
   }
   get isCancelled() {
     return this._isCancelled;
   }
 }
-const D = (r) => typeof r == "string", $ = (r) => D(r) && r !== "", W = (r) => r instanceof Blob, Z = (r) => r instanceof FormData, le = (r) => {
+const D = (t) => typeof t == "string", $ = (t) => D(t) && t !== "", L = (t) => t instanceof Blob, Z = (t) => t instanceof FormData, me = (t) => {
   try {
-    return btoa(r);
+    return btoa(t);
   } catch {
-    return Buffer.from(r).toString("base64");
+    return Buffer.from(t).toString("base64");
   }
-}, me = (r) => {
-  const e = [], t = (s, i) => {
-    e.push(`${encodeURIComponent(s)}=${encodeURIComponent(String(i))}`);
-  }, a = (s, i) => {
-    i != null && (i instanceof Date ? t(s, i.toISOString()) : Array.isArray(i) ? i.forEach((d) => a(s, d)) : typeof i == "object" ? Object.entries(i).forEach(([d, u]) => a(`${s}[${d}]`, u)) : t(s, i));
+}, ye = (t) => {
+  const e = [], r = (a, i) => {
+    e.push(`${encodeURIComponent(a)}=${encodeURIComponent(String(i))}`);
+  }, s = (a, i) => {
+    i != null && (i instanceof Date ? r(a, i.toISOString()) : Array.isArray(i) ? i.forEach((d) => s(a, d)) : typeof i == "object" ? Object.entries(i).forEach(([d, u]) => s(`${a}[${d}]`, u)) : r(a, i));
   };
-  return Object.entries(r).forEach(([s, i]) => a(s, i)), e.length ? `?${e.join("&")}` : "";
-}, ye = (r, e) => {
-  const t = encodeURI, a = e.url.replace("{api-version}", r.VERSION).replace(/{(.*?)}/g, (i, d) => {
+  return Object.entries(t).forEach(([a, i]) => s(a, i)), e.length ? `?${e.join("&")}` : "";
+}, Te = (t, e) => {
+  const r = encodeURI, s = e.url.replace("{api-version}", t.VERSION).replace(/{(.*?)}/g, (i, d) => {
     var u;
-    return (u = e.path) != null && u.hasOwnProperty(d) ? t(String(e.path[d])) : i;
-  }), s = r.BASE + a;
-  return e.query ? s + me(e.query) : s;
-}, Te = (r) => {
-  if (r.formData) {
-    const e = new FormData(), t = (a, s) => {
-      D(s) || W(s) ? e.append(a, s) : e.append(a, JSON.stringify(s));
+    return (u = e.path) != null && u.hasOwnProperty(d) ? r(String(e.path[d])) : i;
+  }), a = t.BASE + s;
+  return e.query ? a + ye(e.query) : a;
+}, be = (t) => {
+  if (t.formData) {
+    const e = new FormData(), r = (s, a) => {
+      D(a) || L(a) ? e.append(s, a) : e.append(s, JSON.stringify(a));
     };
-    return Object.entries(r.formData).filter(([, a]) => a != null).forEach(([a, s]) => {
-      Array.isArray(s) ? s.forEach((i) => t(a, i)) : t(a, s);
+    return Object.entries(t.formData).filter(([, s]) => s != null).forEach(([s, a]) => {
+      Array.isArray(a) ? a.forEach((i) => r(s, i)) : r(s, a);
     }), e;
   }
-}, S = async (r, e) => typeof e == "function" ? e(r) : e, be = async (r, e) => {
-  const [t, a, s, i] = await Promise.all([
+}, S = async (t, e) => typeof e == "function" ? e(t) : e, fe = async (t, e) => {
+  const [r, s, a, i] = await Promise.all([
     // @ts-ignore
-    S(e, r.TOKEN),
+    S(e, t.TOKEN),
     // @ts-ignore
-    S(e, r.USERNAME),
+    S(e, t.USERNAME),
     // @ts-ignore
-    S(e, r.PASSWORD),
+    S(e, t.PASSWORD),
     // @ts-ignore
-    S(e, r.HEADERS)
+    S(e, t.HEADERS)
   ]), d = Object.entries({
     Accept: "application/json",
     ...i,
     ...e.headers
-  }).filter(([, u]) => u != null).reduce((u, [l, m]) => ({
+  }).filter(([, u]) => u != null).reduce((u, [m, l]) => ({
     ...u,
-    [l]: String(m)
+    [m]: String(l)
   }), {});
-  if ($(t) && (d.Authorization = `Bearer ${t}`), $(a) && $(s)) {
-    const u = le(`${a}:${s}`);
+  if ($(r) && (d.Authorization = `Bearer ${r}`), $(s) && $(a)) {
+    const u = me(`${s}:${a}`);
     d.Authorization = `Basic ${u}`;
   }
-  return e.body !== void 0 && (e.mediaType ? d["Content-Type"] = e.mediaType : W(e.body) ? d["Content-Type"] = e.body.type || "application/octet-stream" : D(e.body) ? d["Content-Type"] = "text/plain" : Z(e.body) || (d["Content-Type"] = "application/json")), new Headers(d);
-}, fe = (r) => {
-  var e, t;
-  if (r.body !== void 0)
-    return (e = r.mediaType) != null && e.includes("application/json") || (t = r.mediaType) != null && t.includes("+json") ? JSON.stringify(r.body) : D(r.body) || W(r.body) || Z(r.body) ? r.body : JSON.stringify(r.body);
-}, ve = async (r, e, t, a, s, i, d) => {
+  return e.body !== void 0 && (e.mediaType ? d["Content-Type"] = e.mediaType : L(e.body) ? d["Content-Type"] = e.body.type || "application/octet-stream" : D(e.body) ? d["Content-Type"] = "text/plain" : Z(e.body) || (d["Content-Type"] = "application/json")), new Headers(d);
+}, ge = (t) => {
+  var e, r;
+  if (t.body !== void 0)
+    return (e = t.mediaType) != null && e.includes("application/json") || (r = t.mediaType) != null && r.includes("+json") ? JSON.stringify(t.body) : D(t.body) || L(t.body) || Z(t.body) ? t.body : JSON.stringify(t.body);
+}, ke = async (t, e, r, s, a, i, d) => {
   const u = new AbortController();
-  let l = {
+  let m = {
     headers: i,
-    body: a ?? s,
+    body: s ?? a,
     method: e.method,
     signal: u.signal
   };
-  for (const m of r.interceptors.request._fns)
-    l = await m(l);
-  return d(() => u.abort()), await fetch(t, l);
-}, ge = (r, e) => {
+  for (const l of t.interceptors.request._fns)
+    m = await l(m);
+  return d(() => u.abort()), await fetch(r, m);
+}, ve = (t, e) => {
   if (e) {
-    const t = r.headers.get(e);
-    if (D(t))
-      return t;
+    const r = t.headers.get(e);
+    if (D(r))
+      return r;
   }
-}, ke = async (r) => {
-  if (r.status !== 204)
+}, qe = async (t) => {
+  if (t.status !== 204)
     try {
-      const e = r.headers.get("Content-Type");
+      const e = t.headers.get("Content-Type");
       if (e) {
-        const t = ["application/octet-stream", "application/pdf", "application/zip", "audio/", "image/", "video/"];
+        const r = ["application/octet-stream", "application/pdf", "application/zip", "audio/", "image/", "video/"];
         if (e.includes("application/json") || e.includes("+json"))
-          return await r.json();
-        if (t.some((a) => e.includes(a)))
-          return await r.blob();
+          return await t.json();
+        if (r.some((s) => e.includes(s)))
+          return await t.blob();
         if (e.includes("multipart/form-data"))
-          return await r.formData();
+          return await t.formData();
         if (e.includes("text/"))
-          return await r.text();
+          return await t.text();
       }
     } catch (e) {
       console.error(e);
     }
-}, qe = (r, e) => {
-  const a = {
+}, _e = (t, e) => {
+  const s = {
     400: "Bad Request",
     401: "Unauthorized",
     402: "Payment Required",
@@ -200,12 +200,12 @@ const D = (r) => typeof r == "string", $ = (r) => D(r) && r !== "", W = (r) => r
     508: "Loop Detected",
     510: "Not Extended",
     511: "Network Authentication Required",
-    ...r.errors
+    ...t.errors
   }[e.status];
-  if (a)
-    throw new X(r, e, a);
+  if (s)
+    throw new X(t, e, s);
   if (!e.ok) {
-    const s = e.status ?? "unknown", i = e.statusText ?? "unknown", d = (() => {
+    const a = e.status ?? "unknown", i = e.statusText ?? "unknown", d = (() => {
       try {
         return JSON.stringify(e.body, null, 2);
       } catch {
@@ -213,35 +213,35 @@ const D = (r) => typeof r == "string", $ = (r) => D(r) && r !== "", W = (r) => r
       }
     })();
     throw new X(
-      r,
+      t,
       e,
-      `Generic Error: status: ${s}; status text: ${i}; body: ${d}`
+      `Generic Error: status: ${a}; status text: ${i}; body: ${d}`
     );
   }
-}, n = (r, e) => new pe(async (t, a, s) => {
+}, n = (t, e) => new le(async (r, s, a) => {
   try {
-    const i = ye(r, e), d = Te(e), u = fe(e), l = await be(r, e);
-    if (!s.isCancelled) {
-      let m = await ve(r, e, i, u, d, l, s);
-      for (const re of r.interceptors.response._fns)
-        m = await re(m);
-      const R = await ke(m), te = ge(m, e.responseHeader);
+    const i = Te(t, e), d = be(e), u = ge(e), m = await fe(t, e);
+    if (!a.isCancelled) {
+      let l = await ke(t, e, i, u, d, m, a);
+      for (const se of t.interceptors.response._fns)
+        l = await se(l);
+      const R = await qe(l), re = ve(l, e.responseHeader);
       let K = R;
-      e.responseTransformer && m.ok && (K = await e.responseTransformer(R));
+      e.responseTransformer && l.ok && (K = await e.responseTransformer(R));
       const J = {
         url: i,
-        ok: m.ok,
-        status: m.status,
-        statusText: m.statusText,
-        body: te ?? K
+        ok: l.ok,
+        status: l.status,
+        statusText: l.statusText,
+        body: re ?? K
       };
-      qe(e, J), t(J.body);
+      _e(e, J), r(J.body);
     }
   } catch (i) {
-    a(i);
+    s(i);
   }
 });
-class _e {
+class Be {
   /**
    * @param data The data for the request.
    * @param data.requestBody
@@ -655,7 +655,7 @@ class _e {
     });
   }
 }
-class Be {
+class Ee {
   /**
    * @param data The data for the request.
    * @param data.requestBody
@@ -1181,123 +1181,120 @@ class Be {
     });
   }
 }
-function Y(r, e, t, a) {
-  const s = JSON.parse(JSON.stringify(r));
+function Y(t, e, r, s) {
+  const a = JSON.parse(JSON.stringify(t));
   return e.forEach((i) => {
-    const d = !i.culture || i.culture === t, u = !i.segment || i.segment === a;
-    d && u && (s[i.alias] = i.value);
-  }), s;
+    const d = !i.culture || i.culture === r, u = !i.segment || i.segment === s;
+    d && u && (a[i.alias] = i.value);
+  }), a;
 }
-function Q(r, e) {
-  var a;
-  const t = JSON.parse(JSON.stringify(r));
-  for (const s in t) {
-    const i = t[s], d = (a = e[s]) == null ? void 0 : a.editorAlias;
-    if (d)
-      switch (d) {
-        case "Umbraco.Tags":
-          t[s] = JSON.stringify(i);
-          break;
-        case "Umbraco.Decimal":
-          t[s] = JSON.stringify(i);
-          break;
-        case "Umbraco.ContentPicker":
-          const u = `umb://document/${i}`;
-          t[s] = u;
-          break;
-        case "Umbraco.DropDown.Flexible":
-          t[s] = JSON.stringify(i);
-          break;
-        case "Umbraco.CheckBoxList":
-          t[s] = JSON.stringify(i);
-          break;
-        case "Umbraco.MultipleTextstring":
-          t[s] = i.join(`
-`);
-          break;
-        case "Umbraco.MultiNodeTreePicker":
-          for (let l = 0; l < t[s].length; l++) {
-            const m = `umb://${t[s][l].type}/${t[s][l].unique}`;
-            t[s][l] = m;
-          }
-          t[s] = t[s].join(",");
-          break;
-      }
+function x(t, e) {
+  switch (t) {
+    case "Umbraco.Tags":
+    case "Umbraco.Decimal":
+    case "Umbraco.DropDown.Flexible":
+    case "Umbraco.CheckBoxList":
+      return JSON.stringify(e);
+    case "Umbraco.ContentPicker":
+      return e == null || e === "" ? null : typeof e == "string" && e.startsWith("umb://") ? e : `umb://document/${e}`;
+    case "Umbraco.MultipleTextstring":
+      return Array.isArray(e) ? e.join(`
+`) : e ?? "";
+    case "Umbraco.MultiNodeTreePicker":
+      return Array.isArray(e) ? e.map((r) => typeof r == "string" ? r : `umb://${r.type}/${r.unique}`).join(",") : e ?? "";
+    default:
+      return we(e);
   }
-  return t;
 }
-var Ee = Object.defineProperty, we = Object.getOwnPropertyDescriptor, x = (r) => {
-  throw TypeError(r);
-}, De = (r, e, t, a) => {
-  for (var s = a > 1 ? void 0 : a ? we(e, t) : e, i = r.length - 1, d; i >= 0; i--)
-    (d = r[i]) && (s = (a ? d(e, t, s) : d(s)) || s);
-  return a && s && Ee(e, t, s), s;
-}, ee = (r, e, t) => e.has(r) || x("Cannot " + t), c = (r, e, t) => (ee(r, e, "read from private field"), t ? t.call(r) : e.get(r)), p = (r, e, t) => e.has(r) ? x("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(r) : e.set(r, t), h = (r, e, t, a) => (ee(r, e, "write to private field"), e.set(r, t), t), O, v, I, k, q, U, P, A, C, _, F, f, j, M, G, g, b, H, L, B, T, E, w;
-let y = class extends ue {
+function we(t) {
+  if (!t || typeof t != "object" || Array.isArray(t) || !Array.isArray(t.contentData) && !Array.isArray(t.settingsData)) return t;
+  const e = JSON.parse(JSON.stringify(t));
+  for (const r of [...e.contentData ?? [], ...e.settingsData ?? []])
+    for (const s of (r == null ? void 0 : r.values) ?? [])
+      s && typeof s.editorAlias == "string" && (s.value = x(s.editorAlias, s.value));
+  return e;
+}
+function Q(t, e) {
+  var s;
+  const r = JSON.parse(JSON.stringify(t));
+  for (const a in r) {
+    const i = (s = e[a]) == null ? void 0 : s.editorAlias;
+    i && (r[a] = x(i, r[a]));
+  }
+  return r;
+}
+var De = Object.defineProperty, Re = Object.getOwnPropertyDescriptor, ee = (t) => {
+  throw TypeError(t);
+}, Ne = (t, e, r, s) => {
+  for (var a = s > 1 ? void 0 : s ? Re(e, r) : e, i = t.length - 1, d; i >= 0; i--)
+    (d = t[i]) && (a = (s ? d(e, r, a) : d(a)) || a);
+  return s && a && De(e, r, a), a;
+}, te = (t, e, r) => e.has(t) || ee("Cannot " + r), c = (t, e, r) => (te(t, e, "read from private field"), r ? r.call(t) : e.get(t)), p = (t, e, r) => e.has(t) ? ee("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, r), h = (t, e, r, s) => (te(t, e, "write to private field"), e.set(t, r), r), A, g, O, v, q, U, I, P, C, _, F, f, j, M, G, k, b, H, W, B, T, E, w;
+let y = class extends he {
   constructor() {
-    super(), p(this, O), p(this, v), p(this, I), p(this, k), p(this, q), p(this, U), p(this, P), p(this, A), p(this, C), p(this, _), p(this, F), p(this, f), p(this, j), p(this, M), p(this, G, "Loading preview..."), p(this, g, !1), p(this, b), p(this, H), p(this, L), p(this, B), p(this, T), p(this, E), p(this, w), h(this, T, /* @__PURE__ */ new Map()), h(this, b, this.blockBeam()), this.init();
+    super(), p(this, A), p(this, g), p(this, O), p(this, v), p(this, q), p(this, U), p(this, I), p(this, P), p(this, C), p(this, _), p(this, F), p(this, f), p(this, j), p(this, M), p(this, G, "Loading preview..."), p(this, k, !1), p(this, b), p(this, H), p(this, W), p(this, B), p(this, T), p(this, E), p(this, w), h(this, T, /* @__PURE__ */ new Map()), h(this, b, this.blockBeam()), this.init();
   }
   async init() {
-    h(this, v, await fetch("/api/blockpreview")), this.consumeContext(oe, (e) => {
-      h(this, P, e == null ? void 0 : e.getUnique()), h(this, A, e == null ? void 0 : e.getContentTypeUnique());
+    h(this, g, await fetch("/api/blockpreview")), this.consumeContext(ne, (e) => {
+      h(this, I, e == null ? void 0 : e.getUnique()), h(this, P, e == null ? void 0 : e.getContentTypeUnique());
     });
-    let r = "";
-    this.consumeContext(ie, (e) => {
-      var t;
-      h(this, O, e == null ? void 0 : e.getAlias()), this.observe(e == null ? void 0 : e.value, (a) => {
-        h(this, q, a), this.handleBlock();
-      }), r = ((t = e == null ? void 0 : e.getEditor()) == null ? void 0 : t.tagName) ?? "";
-    }), this.consumeContext(ce, (e) => {
-      this.observe(e == null ? void 0 : e.variantId, (t) => {
-        h(this, E, t == null ? void 0 : t.culture), h(this, w, t == null ? void 0 : t.segment);
+    let t = "";
+    this.consumeContext(oe, (e) => {
+      var r;
+      h(this, A, e == null ? void 0 : e.getAlias()), this.observe(e == null ? void 0 : e.value, (s) => {
+        h(this, q, s), this.handleBlock();
+      }), t = ((r = e == null ? void 0 : e.getEditor()) == null ? void 0 : r.tagName) ?? "";
+    }), this.consumeContext(de, (e) => {
+      this.observe(e == null ? void 0 : e.variantId, (r) => {
+        h(this, E, r == null ? void 0 : r.culture), h(this, w, r == null ? void 0 : r.segment);
       });
-    }), this.consumeContext(de, async (e) => {
-      h(this, U, r == "UMB-PROPERTY-EDITOR-UI-BLOCK-LIST" ? "list" : "grid"), h(this, f, e == null ? void 0 : e.getLabel()), h(this, b, this.blockBeam()), this.requestUpdate(), this.observe(e == null ? void 0 : e.contentKey, (t) => {
-        h(this, _, t);
-      }), this.observe(e == null ? void 0 : e.contentTypeKey, (t) => {
-        h(this, B, t);
-      }), this.observe(e == null ? void 0 : e.contentElementTypeKey, (t) => {
-        h(this, C, t);
-      }), this.observe(e == null ? void 0 : e.settingsElementTypeKey, (t) => {
-        h(this, F, t);
-      }), this.observe(e == null ? void 0 : e.workspaceEditContentPath, (t) => {
-        h(this, j, t);
-      }), this.observe(e == null ? void 0 : e.workspaceEditSettingsPath, (t) => {
-        h(this, M, t);
-      }), this.observe(e == null ? void 0 : e.contentElementTypeIcon, (t) => {
-        h(this, H, t);
-      }), await this.GetDataTypes(), e == null || e.settingsValues().then(async (t) => {
-        this.observe(t, async (a) => {
-          h(this, I, a), this.handleBlock();
+    }), this.consumeContext(ue, async (e) => {
+      h(this, U, t == "UMB-PROPERTY-EDITOR-UI-BLOCK-LIST" ? "list" : "grid"), h(this, f, e == null ? void 0 : e.getLabel()), h(this, b, this.blockBeam()), this.requestUpdate(), this.observe(e == null ? void 0 : e.contentKey, (r) => {
+        h(this, _, r);
+      }), this.observe(e == null ? void 0 : e.contentTypeKey, (r) => {
+        h(this, B, r);
+      }), this.observe(e == null ? void 0 : e.contentElementTypeKey, (r) => {
+        h(this, C, r);
+      }), this.observe(e == null ? void 0 : e.settingsElementTypeKey, (r) => {
+        h(this, F, r);
+      }), this.observe(e == null ? void 0 : e.workspaceEditContentPath, (r) => {
+        h(this, j, r);
+      }), this.observe(e == null ? void 0 : e.workspaceEditSettingsPath, (r) => {
+        h(this, M, r);
+      }), this.observe(e == null ? void 0 : e.contentElementTypeIcon, (r) => {
+        h(this, H, r);
+      }), await this.GetDataTypes(), e == null || e.settingsValues().then(async (r) => {
+        this.observe(r, async (s) => {
+          h(this, O, s), this.handleBlock();
         });
-      }), e == null || e.contentValues().then(async (t) => {
-        this.observe(t, async (a) => {
-          h(this, k, a), this.handleBlock();
+      }), e == null || e.contentValues().then(async (r) => {
+        this.observe(r, async (s) => {
+          h(this, v, s), this.handleBlock();
         });
       });
     });
   }
   async handleBlock() {
-    if (h(this, g, !0), c(this, k) == null)
+    if (h(this, k, !0), c(this, v) == null)
       return;
-    const r = c(this, k), e = c(this, I), t = Y(r, c(this, q).contentData.find((l) => l.key === c(this, _)).values, c(this, E), c(this, w)), a = e && Y(r, c(this, q).settingsData.find((l) => l.key === c(this, _)).values, c(this, E), c(this, w)), s = Q(t, y.typeDefinitions), i = e && Q(a, y.typeDefinitions), d = {
-      content: JSON.stringify(s),
+    const t = c(this, v), e = c(this, O), r = Y(t, c(this, q).contentData.find((m) => m.key === c(this, _)).values, c(this, E), c(this, w)), s = e && Y(t, c(this, q).settingsData.find((m) => m.key === c(this, _)).values, c(this, E), c(this, w)), a = Q(r, y.typeDefinitions), i = e && Q(s, y.typeDefinitions), d = {
+      content: JSON.stringify(a),
       settings: JSON.stringify(i),
-      contentId: c(this, P),
-      propertyTypeAlias: c(this, O),
-      contentTypeId: c(this, A),
+      contentId: c(this, I),
+      propertyTypeAlias: c(this, A),
+      contentTypeId: c(this, P),
       contentElementTypeKey: c(this, C),
       settingsElementTypeKey: c(this, F),
       blockType: c(this, U)
     }, u = await this.fetchBlockPreview(d);
     this.buildHtml(u), this.requestUpdate(), this.parseBlockScriptsAndAttachListeners();
   }
-  async fetchBlockPreview(r) {
+  async fetchBlockPreview(t) {
     c(this, T) === void 0 && h(this, T, /* @__PURE__ */ new Map());
-    const e = JSON.stringify(r);
+    const e = JSON.stringify(t);
     if (c(this, T).has(e))
       return c(this, T).get(e);
-    const a = await (await fetch("/api/blockpreview", {
+    const s = await (await fetch("/api/blockpreview", {
       method: "POST",
       body: e,
       // Reuse the stringified payload
@@ -1305,49 +1302,49 @@ let y = class extends ue {
         "Content-Type": "application/json"
       }
     })).json();
-    return c(this, T).values.length > 10 && c(this, T).delete(c(this, T).keys().next().value), c(this, T).set(e, a), a;
+    return c(this, T).values.length > 10 && c(this, T).delete(c(this, T).keys().next().value), c(this, T).set(e, s), s;
   }
   parseBlockScriptsAndAttachListeners() {
-    ne(() => {
-      var a, s;
+    ce(() => {
+      var s, a;
       this.manageScripts();
-      const e = (a = this.shadowRoot) == null ? void 0 : a.querySelector(".kibp_collaps"), t = (s = this.shadowRoot) == null ? void 0 : s.querySelector(".kibp_content");
-      c(this, v).collapsibleBlocks ? e == null || e.addEventListener("click", (i) => {
-        e.classList.toggle("active"), t == null || t.classList.toggle("hidden"), i.preventDefault(), i.stopImmediatePropagation();
+      const e = (s = this.shadowRoot) == null ? void 0 : s.querySelector(".kibp_collaps"), r = (a = this.shadowRoot) == null ? void 0 : a.querySelector(".kibp_content");
+      c(this, g).collapsibleBlocks ? e == null || e.addEventListener("click", (i) => {
+        e.classList.toggle("active"), r == null || r.classList.toggle("hidden"), i.preventDefault(), i.stopImmediatePropagation();
       }) : (e == null || e.classList.remove("kibp_collaps"), e == null || e.remove());
     }, 100)();
   }
-  buildHtml(r) {
-    if (h(this, g, !1), r.html === "blockbeam")
+  buildHtml(t) {
+    if (h(this, k, !1), t.html === "blockbeam")
       h(this, b, this.blockBeam());
     else {
-      const e = r.html.includes("###renderGridAreaSlots"), t = (s) => {
+      const e = t.html.includes("###renderGridAreaSlots"), r = (a) => {
         const i = {};
-        return s && s.split(";").forEach((d) => {
-          const [u, l] = d.split(":").map((m) => m.trim());
-          if (u && l) {
-            const m = u.replace(/-([a-z])/g, (R) => R[1].toUpperCase());
-            i[m] = l;
+        return a && a.split(";").forEach((d) => {
+          const [u, m] = d.split(":").map((l) => l.trim());
+          if (u && m) {
+            const l = u.replace(/-([a-z])/g, (R) => R[1].toUpperCase());
+            i[l] = m;
           }
         }), i;
-      }, a = c(this, v).divInlineStyle ? t(c(this, v).divInlineStyle) : {};
+      }, s = c(this, g).divInlineStyle ? r(c(this, g).divInlineStyle) : {};
       if (e) {
-        const s = this.areas();
-        r.html = r.html.replace("###renderGridAreaSlots", s), h(this, b, N`
-            <div class="kibp_defaultDivStyle" style=${z(a)}>
+        const a = this.areas();
+        t.html = t.html.replace("###renderGridAreaSlots", a), h(this, b, N`
+            <div class="kibp_defaultDivStyle" style=${z(s)}>
               <div class="kibp_collaps"><span class="inactive">- &nbsp;&nbsp; Click to minimize</span><span class="active">+ &nbsp;&nbsp; ${c(this, f)} &nbsp;&nbsp; (Click to maximize)</span></div>
                 <div class="kibp_content">
-                ${V(r.html)}
+                ${V(t.html)}
                 </div>
               </div>
             </div>`);
       } else
         h(this, b, N`
-            <div class="kibp_defaultDivStyle" style=${z(a)}>
+            <div class="kibp_defaultDivStyle" style=${z(s)}>
               <div id="kibp_collapsible">
                 <div class="kibp_collaps"><span class="inactive">- &nbsp;&nbsp; Click to minimize</span><span class="active">+ &nbsp;&nbsp; ${c(this, f)} &nbsp;&nbsp; (Click to maximize)</span></div>
                   <div class="kibp_content">
-                    ${V(r.html)}
+                    ${V(t.html)}
                   </div>
                 </div>
               </div>
@@ -1355,35 +1352,35 @@ let y = class extends ue {
     }
   }
   async GetDataTypes() {
-    const e = (await Be.getDocumentTypeById({ id: c(this, B) })).properties.map(async (t) => {
-      const a = t.dataType.id;
-      let s = y.typeKeys.find((i) => {
+    const e = (await Ee.getDocumentTypeById({ id: c(this, B) })).properties.map(async (r) => {
+      const s = r.dataType.id;
+      let a = y.typeKeys.find((i) => {
         var d;
-        return ((d = y.typeDefinitions[i]) == null ? void 0 : d.id) === a;
+        return ((d = y.typeDefinitions[i]) == null ? void 0 : d.id) === s;
       });
-      if (!s) {
-        const i = await _e.getDataTypeById({ id: a });
-        s = i.editorAlias, y.typeKeys.push(c(this, B)), y.typeDefinitions[t.alias] = i;
+      if (!a) {
+        const i = await Be.getDataTypeById({ id: s });
+        a = i.editorAlias, y.typeKeys.push(c(this, B)), y.typeDefinitions[r.alias] = i;
       }
-      return s;
+      return a;
     });
     await Promise.all(e);
   }
   manageScripts() {
     var e;
-    const r = (e = this.shadowRoot) == null ? void 0 : e.querySelectorAll("script");
-    r == null || r.forEach((t) => {
-      var s;
-      const a = document.createElement("script");
-      Array.from(t.attributes).forEach((i) => {
-        a.setAttribute(i.name, i.value);
-      }), t.src ? a.src = t.src : a.textContent = t.textContent, (s = t == null ? void 0 : t.parentNode) == null || s.replaceChild(a, t);
+    const t = (e = this.shadowRoot) == null ? void 0 : e.querySelectorAll("script");
+    t == null || t.forEach((r) => {
+      var a;
+      const s = document.createElement("script");
+      Array.from(r.attributes).forEach((i) => {
+        s.setAttribute(i.name, i.value);
+      }), r.src ? s.src = r.src : s.textContent = r.textContent, (a = r == null ? void 0 : r.parentNode) == null || a.replaceChild(s, r);
     });
   }
   areas() {
     return `
       <umb-ref-grid-block standalone href="${c(this, M)}">
-        <span style="margin-right: 20px">${c(this, f)}</span> ${c(this, g) ? c(this, G) : ""}
+        <span style="margin-right: 20px">${c(this, f)}</span> ${c(this, k) ? c(this, G) : ""}
         <umb-block-grid-areas-container slot="areas"></umb-block-grid-areas-container>
       </umb-ref-grid-block>
       `;
@@ -1392,22 +1389,22 @@ let y = class extends ue {
     return N`
     <umb-ref-grid-block standalone href="${c(this, j)}">
       <umb-icon slot="icon" .name=${c(this, H)}></umb-icon>
-      <umb-ufm-render inline .markdown=${c(this, f)} .value=${c(this, L)}></umb-ufm-render>
-      ${c(this, g) ? c(this, G) : ""}
+      <umb-ufm-render inline .markdown=${c(this, f)} .value=${c(this, W)}></umb-ufm-render>
+      ${c(this, k) ? c(this, G) : ""}
 		</umb-ref-grid-block>`;
   }
   render() {
     return N`${c(this, b)}`;
   }
 };
+A = /* @__PURE__ */ new WeakMap();
+g = /* @__PURE__ */ new WeakMap();
 O = /* @__PURE__ */ new WeakMap();
 v = /* @__PURE__ */ new WeakMap();
-I = /* @__PURE__ */ new WeakMap();
-k = /* @__PURE__ */ new WeakMap();
 q = /* @__PURE__ */ new WeakMap();
 U = /* @__PURE__ */ new WeakMap();
+I = /* @__PURE__ */ new WeakMap();
 P = /* @__PURE__ */ new WeakMap();
-A = /* @__PURE__ */ new WeakMap();
 C = /* @__PURE__ */ new WeakMap();
 _ = /* @__PURE__ */ new WeakMap();
 F = /* @__PURE__ */ new WeakMap();
@@ -1415,17 +1412,17 @@ f = /* @__PURE__ */ new WeakMap();
 j = /* @__PURE__ */ new WeakMap();
 M = /* @__PURE__ */ new WeakMap();
 G = /* @__PURE__ */ new WeakMap();
-g = /* @__PURE__ */ new WeakMap();
+k = /* @__PURE__ */ new WeakMap();
 b = /* @__PURE__ */ new WeakMap();
 H = /* @__PURE__ */ new WeakMap();
-L = /* @__PURE__ */ new WeakMap();
+W = /* @__PURE__ */ new WeakMap();
 B = /* @__PURE__ */ new WeakMap();
 T = /* @__PURE__ */ new WeakMap();
 E = /* @__PURE__ */ new WeakMap();
 w = /* @__PURE__ */ new WeakMap();
 y.typeKeys = [];
 y.typeDefinitions = {};
-y.styles = se`
+y.styles = ae`
     .kibp_content.hidden {
       height: 0;
       overflow:hidden;
@@ -1480,12 +1477,12 @@ y.styles = se`
       display: inline;
     }
   `;
-y = De([
-  ae("knowit-instant-block-preview")
+y = Ne([
+  ie("knowit-instant-block-preview")
 ], y);
-const Ce = y;
+const je = y;
 export {
   y as InstantBlockPreview,
-  Ce as default
+  je as default
 };
-//# sourceMappingURL=knowit-instant-block-preview-D1k6F-Dm.js.map
+//# sourceMappingURL=knowit-instant-block-preview-CF_f9ej9.js.map
